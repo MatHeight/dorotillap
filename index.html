@@ -4,9 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#FF6B9D">
+    <meta name="description" content="App educativa con animali per bambini">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Animali">
     <title>Animali per Bambini 🐾</title>
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
     <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
     <style>
         * {
             margin: 0;
@@ -191,6 +199,7 @@
             z-index: 1000;
             display: none;
             animation: slideUp 0.5s ease;
+            max-width: 90%;
         }
 
         @keyframes slideUp {
@@ -209,10 +218,41 @@
             cursor: pointer;
             font-family: inherit;
         }
+
+        .manual-install-hint {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 999;
+            display: none;
+            font-size: 14px;
+            color: #333;
+            text-align: center;
+            max-width: 90%;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateX(-50%) translateY(-100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        .manual-install-hint strong {
+            color: #667eea;
+        }
     </style>
 </head>
 <body>
     <div id="container"></div>
+    
+    <div id="manualInstallHint" class="manual-install-hint">
+        💡 Per installare: Menu <strong>⋮</strong> → <strong>"Installa app"</strong>
+    </div>
     
     <div id="installBanner" class="install-banner">
         <button class="install-btn" onclick="installApp()">📱 Installa App</button>
@@ -307,35 +347,69 @@
 
         // PWA - Service Worker
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js').then(() => {
-                console.log('Service Worker registrato');
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('✓ Service Worker registrato'))
+                    .catch(err => console.log('✗ Service Worker errore:', err));
             });
         }
 
         // PWA - Install prompt
         let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+        const manualHint = document.getElementById('manualInstallHint');
+        let isAndroid = /android/i.test(navigator.userAgent);
+        let installPromptShown = false;
+        
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            document.getElementById('installBanner').style.display = 'block';
+            installBanner.style.display = 'block';
+            installPromptShown = true;
+            
+            // Nascondi dopo 15 secondi
+            setTimeout(() => {
+                installBanner.style.display = 'none';
+            }, 15000);
         });
 
+        // Se dopo 5 secondi non è apparso il prompt E siamo su Android
+        // Mostra suggerimento manuale
+        setTimeout(() => {
+            if (!installPromptShown && isAndroid && !window.matchMedia('(display-mode: standalone)').matches) {
+                manualHint.style.display = 'block';
+                
+                // Nascondi dopo 10 secondi
+                setTimeout(() => {
+                    manualHint.style.display = 'none';
+                }, 10000);
+            }
+        }, 5000);
+
         function installApp() {
+            installBanner.style.display = 'none';
             if (deferredPrompt) {
                 deferredPrompt.prompt();
                 deferredPrompt.userChoice.then((choiceResult) => {
                     if (choiceResult.outcome === 'accepted') {
-                        document.getElementById('installBanner').style.display = 'none';
+                        console.log('✓ App installata!');
                     }
                     deferredPrompt = null;
                 });
             }
         }
+        
+        // Controlla se già installata
+        window.addEventListener('appinstalled', () => {
+            console.log('✓ App installata con successo!');
+            installBanner.style.display = 'none';
+            manualHint.style.display = 'none';
+        });
 
-        // Nascondi il banner dopo 10 secondi
-        setTimeout(() => {
-            document.getElementById('installBanner').style.display = 'none';
-        }, 10000);
+        // Nascondi hint se l'app è già installata
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            console.log('✓ App già installata - modalità standalone');
+        }
     </script>
 </body>
 </html>
