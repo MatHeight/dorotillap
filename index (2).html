@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FF6B9D">
+    <meta name="description" content="App educativa con animali per bambini">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Animali">
+    <title>Animali per Bambini 🐾</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            touch-action: pan-y;
+        }
+
+        #container {
+            height: 100vh;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        #container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .slide {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: start;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .animal-container {
+            width: 80%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            z-index: 10;
+        }
+
+        .animal {
+            font-size: 180px;
+            transition: transform 0.3s ease;
+            user-select: none;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+        }
+
+        .animal:active {
+            transform: scale(0.9);
+        }
+
+        .animal.animate {
+            animation: bounce 0.6s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(-10deg); }
+            50% { transform: scale(1.1) rotate(10deg); }
+            75% { transform: scale(1.2) rotate(-5deg); }
+        }
+
+        .word {
+            font-size: 60px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.3);
+            margin-top: 30px;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .word.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .verse {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            margin-top: 20px;
+            opacity: 0;
+            transform: scale(0) rotate(-10deg);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            text-align: center;
+            padding: 15px 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            letter-spacing: 3px;
+        }
+
+        .verse.show {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        .background-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .shape:nth-child(2) { top: 60%; left: 80%; animation-delay: 3s; }
+        .shape:nth-child(3) { top: 30%; left: 70%; animation-delay: 6s; }
+        .shape:nth-child(4) { top: 80%; left: 20%; animation-delay: 9s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 24px;
+            opacity: 0.8;
+            animation: pulse 2s infinite;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.4; transform: translateX(-50%) scale(1.1); }
+        }
+
+        /* Stili per i colori di sfondo */
+        .slide:nth-child(1) { background: linear-gradient(135deg, #FF6B9D 0%, #C44569 100%); }
+        .slide:nth-child(2) { background: linear-gradient(135deg, #4FACFE 0%, #00F2FE 100%); }
+        .slide:nth-child(3) { background: linear-gradient(135deg, #43E97B 0%, #38F9D7 100%); }
+        .slide:nth-child(4) { background: linear-gradient(135deg, #FA709A 0%, #FEE140 100%); }
+        .slide:nth-child(5) { background: linear-gradient(135deg, #30CFD0 0%, #330867 100%); }
+        .slide:nth-child(6) { background: linear-gradient(135deg, #A8EDEA 0%, #FED6E3 100%); }
+        .slide:nth-child(7) { background: linear-gradient(135deg, #FFD89B 0%, #19547B 100%); }
+        .slide:nth-child(8) { background: linear-gradient(135deg, #F093FB 0%, #F5576C 100%); }
+        .slide:nth-child(9) { background: linear-gradient(135deg, #4FACFE 0%, #00F2FE 100%); }
+        .slide:nth-child(10) { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+        .install-banner {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: none;
+            animation: slideUp 0.5s ease;
+            max-width: 90%;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        .install-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .manual-install-hint {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 999;
+            display: none;
+            font-size: 14px;
+            color: #333;
+            text-align: center;
+            max-width: 90%;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateX(-50%) translateY(-100px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        .manual-install-hint strong {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+    
+    <div id="manualInstallHint" class="manual-install-hint">
+        💡 Per installare: Menu <strong>⋮</strong> → <strong>"Installa app"</strong>
+    </div>
+    
+    <div id="installBanner" class="install-banner">
+        <button class="install-btn" onclick="installApp()">📱 Installa App</button>
+    </div>
+
+    <script>
+        const animals = [
+            { emoji: '🐶', name: 'CANE', sound: 'cane', verse: 'BAU BAU' },
+            { emoji: '🐱', name: 'GATTO', sound: 'gatto', verse: 'MIAO MIAO' },
+            { emoji: '🐮', name: 'MUCCA', sound: 'mucca', verse: 'MUU MUU' },
+            { emoji: '🐷', name: 'MAIALE', sound: 'maiale', verse: 'OINK OINK' },
+            { emoji: '🐔', name: 'GALLINA', sound: 'gallina', verse: 'COC COC' },
+            { emoji: '🐘', name: 'ELEFANTE', sound: 'elefante', verse: 'TOOT TOOT' },
+            { emoji: '🦁', name: 'LEONE', sound: 'leone', verse: 'ROAR' },
+            { emoji: '🐵', name: 'SCIMMIA', sound: 'scimmia', verse: 'UH UH AH AH' },
+            { emoji: '🦋', name: 'FARFALLA', sound: 'farfalla', verse: '✨✨' },
+            { emoji: '🐸', name: 'RANA', sound: 'rana', verse: 'CRA CRA' }
+        ];
+
+        const container = document.getElementById('container');
+
+        // Crea le slide per ogni animale
+        animals.forEach((animal, index) => {
+            const slide = document.createElement('div');
+            slide.className = 'slide';
+            slide.innerHTML = `
+                <div class="background-shapes">
+                    <div class="shape" style="font-size: 100px;">⭐</div>
+                    <div class="shape" style="font-size: 80px;">✨</div>
+                    <div class="shape" style="font-size: 90px;">💫</div>
+                    <div class="shape" style="font-size: 70px;">🌟</div>
+                </div>
+                <div class="animal-container" onclick="speakAnimal(${index})">
+                    <div class="animal" id="animal-${index}">${animal.emoji}</div>
+                </div>
+                <div class="word" id="word-${index}">${animal.name}</div>
+                <div class="verse" id="verse-${index}">${animal.verse}</div>
+                ${index === 0 ? '<div class="tap-hint">👆 Tocca l\'animale!</div>' : ''}
+            `;
+            container.appendChild(slide);
+        });
+
+        // Funzione per parlare e animare
+        function speakAnimal(index) {
+            const animal = document.getElementById(`animal-${index}`);
+            const word = document.getElementById(`word-${index}`);
+            const verse = document.getElementById(`verse-${index}`);
+            
+            // Aggiungi animazione bounce
+            animal.classList.remove('animate');
+            void animal.offsetWidth; // Trigger reflow
+            animal.classList.add('animate');
+            
+            // Mostra la parola
+            word.classList.add('show');
+            
+            // Mostra il verso dopo un breve ritardo
+            setTimeout(() => {
+                verse.classList.add('show');
+            }, 400);
+            
+            // Nascondi tutto dopo 3 secondi
+            setTimeout(() => {
+                word.classList.remove('show');
+                verse.classList.remove('show');
+            }, 3000);
+            
+            // Sintesi vocale - prima il nome, poi il verso
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel(); // Cancella eventuali speech precedenti
+                
+                // Pronuncia il nome
+                const utteranceName = new SpeechSynthesisUtterance(animals[index].name);
+                utteranceName.lang = 'it-IT';
+                utteranceName.rate = 0.8;
+                utteranceName.pitch = 1.2;
+                
+                // Dopo il nome, pronuncia il verso
+                utteranceName.onend = () => {
+                    setTimeout(() => {
+                        const utteranceVerse = new SpeechSynthesisUtterance(animals[index].verse);
+                        utteranceVerse.lang = 'it-IT';
+                        utteranceVerse.rate = 0.7;
+                        utteranceVerse.pitch = 1.3;
+                        speechSynthesis.speak(utteranceVerse);
+                    }, 300);
+                };
+                
+                speechSynthesis.speak(utteranceName);
+            }
+        }
+
+        // PWA - Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('✓ Service Worker registrato'))
+                    .catch(err => console.log('✗ Service Worker errore:', err));
+            });
+        }
+
+        // PWA - Install prompt
+        let deferredPrompt;
+        const installBanner = document.getElementById('installBanner');
+        const manualHint = document.getElementById('manualInstallHint');
+        let isAndroid = /android/i.test(navigator.userAgent);
+        let installPromptShown = false;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBanner.style.display = 'block';
+            installPromptShown = true;
+            
+            // Nascondi dopo 15 secondi
+            setTimeout(() => {
+                installBanner.style.display = 'none';
+            }, 15000);
+        });
+
+        // Se dopo 5 secondi non è apparso il prompt E siamo su Android
+        // Mostra suggerimento manuale
+        setTimeout(() => {
+            if (!installPromptShown && isAndroid && !window.matchMedia('(display-mode: standalone)').matches) {
+                manualHint.style.display = 'block';
+                
+                // Nascondi dopo 10 secondi
+                setTimeout(() => {
+                    manualHint.style.display = 'none';
+                }, 10000);
+            }
+        }, 5000);
+
+        function installApp() {
+            installBanner.style.display = 'none';
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('✓ App installata!');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+        
+        // Controlla se già installata
+        window.addEventListener('appinstalled', () => {
+            console.log('✓ App installata con successo!');
+            installBanner.style.display = 'none';
+            manualHint.style.display = 'none';
+        });
+
+        // Nascondi hint se l'app è già installata
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            console.log('✓ App già installata - modalità standalone');
+        }
+    </script>
+</body>
+</html>
