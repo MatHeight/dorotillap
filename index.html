@@ -109,28 +109,6 @@
             transform: scale(1);
         }
 
-        .verse {
-            font-size: 48px;
-            font-weight: bold;
-            color: #FFD700;
-            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
-            margin-top: 20px;
-            opacity: 0;
-            transform: scale(0) rotate(-10deg);
-            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            text-align: center;
-            padding: 15px 30px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 25px;
-            backdrop-filter: blur(10px);
-            letter-spacing: 3px;
-        }
-
-        .verse.show {
-            opacity: 1;
-            transform: scale(1) rotate(0deg);
-        }
-
         .background-shapes {
             position: absolute;
             top: 0;
@@ -176,16 +154,16 @@
         }
 
         /* Stili per i colori di sfondo */
-        .slide:nth-child(1) { background: linear-gradient(135deg, #FF6B9D 0%, #C44569 100%); }
-        .slide:nth-child(2) { background: linear-gradient(135deg, #4FACFE 0%, #00F2FE 100%); }
-        .slide:nth-child(3) { background: linear-gradient(135deg, #43E97B 0%, #38F9D7 100%); }
-        .slide:nth-child(4) { background: linear-gradient(135deg, #FA709A 0%, #FEE140 100%); }
-        .slide:nth-child(5) { background: linear-gradient(135deg, #30CFD0 0%, #330867 100%); }
-        .slide:nth-child(6) { background: linear-gradient(135deg, #A8EDEA 0%, #FED6E3 100%); }
-        .slide:nth-child(7) { background: linear-gradient(135deg, #FFD89B 0%, #19547B 100%); }
-        .slide:nth-child(8) { background: linear-gradient(135deg, #F093FB 0%, #F5576C 100%); }
-        .slide:nth-child(9) { background: linear-gradient(135deg, #4FACFE 0%, #00F2FE 100%); }
-        .slide:nth-child(10) { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .slide:nth-child(10n+1) { background: linear-gradient(135deg, #FF6B9D 0%, #C44569 100%); }
+        .slide:nth-child(10n+2) { background: linear-gradient(135deg, #4FACFE 0%, #00F2FE 100%); }
+        .slide:nth-child(10n+3) { background: linear-gradient(135deg, #43E97B 0%, #38F9D7 100%); }
+        .slide:nth-child(10n+4) { background: linear-gradient(135deg, #FA709A 0%, #FEE140 100%); }
+        .slide:nth-child(10n+5) { background: linear-gradient(135deg, #30CFD0 0%, #330867 100%); }
+        .slide:nth-child(10n+6) { background: linear-gradient(135deg, #A8EDEA 0%, #FED6E3 100%); }
+        .slide:nth-child(10n+7) { background: linear-gradient(135deg, #FFD89B 0%, #19547B 100%); }
+        .slide:nth-child(10n+8) { background: linear-gradient(135deg, #F093FB 0%, #F5576C 100%); }
+        .slide:nth-child(10n+9) { background: linear-gradient(135deg, #FFE985 0%, #FA742B 100%); }
+        .slide:nth-child(10n+10) { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
 
         .install-banner {
             position: fixed;
@@ -260,16 +238,76 @@
 
     <script>
         const animals = [
-            { emoji: '🐶', name: 'CANE', sound: 'cane', verse: 'BAU BAU' },
-            { emoji: '🐱', name: 'GATTO', sound: 'gatto', verse: 'MIAO MIAO' },
-            { emoji: '🐮', name: 'MUCCA', sound: 'mucca', verse: 'MUU MUU' },
-            { emoji: '🐷', name: 'MAIALE', sound: 'maiale', verse: 'OINK OINK' },
-            { emoji: '🐔', name: 'GALLINA', sound: 'gallina', verse: 'COC COC' },
-            { emoji: '🐘', name: 'ELEFANTE', sound: 'elefante', verse: 'TOOT TOOT' },
-            { emoji: '🦁', name: 'LEONE', sound: 'leone', verse: 'ROAR' },
-            { emoji: '🐵', name: 'SCIMMIA', sound: 'scimmia', verse: 'UH UH AH AH' },
-            { emoji: '🦋', name: 'FARFALLA', sound: 'farfalla', verse: '✨✨' },
-            { emoji: '🐸', name: 'RANA', sound: 'rana', verse: 'CRA CRA' }
+            { emoji: '🐶', name: 'CANE' },
+            { emoji: '🐱', name: 'GATTO' },
+            { emoji: '🐮', name: 'MUCCA' },
+            { emoji: '🐷', name: 'MAIALE' },
+            { emoji: '🐔', name: 'GALLINA' },
+            { emoji: '🐘', name: 'ELEFANTE' },
+            { emoji: '🦁', name: 'LEONE' },
+            { emoji: '🐵', name: 'SCIMMIA' },
+            { emoji: '🦋', name: 'FARFALLA' },
+            { emoji: '🐸', name: 'RANA' },
+            { emoji: '🐴', name: 'CAVALLO' },
+            { emoji: '🐑', name: 'PECORA' },
+            { emoji: '🦒', name: 'GIRAFFA' },
+            { emoji: '🦓', name: 'ZEBRA' },
+            { emoji: '🐯', name: 'TIGRE' },
+            { emoji: '🐻', name: 'ORSO' },
+            { emoji: '🐼', name: 'PANDA' },
+            { emoji: '🐨', name: 'KOALA' },
+            { emoji: '🦘', name: 'CANGURO' },
+            { emoji: '🦥', name: 'BRADIPO' },
+            { emoji: '🦦', name: 'LONTRA' },
+            { emoji: '🦨', name: 'PUZZOLA' },
+            { emoji: '🦡', name: 'TASSO' },
+            { emoji: '🐰', name: 'CONIGLIO' },
+            { emoji: '🐭', name: 'TOPO' },
+            { emoji: '🐹', name: 'CRICETO' },
+            { emoji: '🐿️', name: 'SCOIATTOLO' },
+            { emoji: '🦔', name: 'RICCIO' },
+            { emoji: '🦇', name: 'PIPISTRELLO' },
+            { emoji: '🐺', name: 'LUPO' },
+            { emoji: '🦊', name: 'VOLPE' },
+            { emoji: '🦝', name: 'PROCIONE' },
+            { emoji: '🐢', name: 'TARTARUGA' },
+            { emoji: '🐊', name: 'COCCODRILLO' },
+            { emoji: '🦎', name: 'LUCERTOLA' },
+            { emoji: '🐍', name: 'SERPENTE' },
+            { emoji: '🐉', name: 'DRAGO' },
+            { emoji: '🦕', name: 'DINOSAURO' },
+            { emoji: '🦖', name: 'T-REX' },
+            { emoji: '🐙', name: 'POLPO' },
+            { emoji: '🦑', name: 'CALAMARO' },
+            { emoji: '🦐', name: 'GAMBERETTO' },
+            { emoji: '🦞', name: 'ARAGOSTA' },
+            { emoji: '🦀', name: 'GRANCHIO' },
+            { emoji: '🐡', name: 'PESCE PALLA' },
+            { emoji: '🐠', name: 'PESCE' },
+            { emoji: '🐟', name: 'PESCIOLINO' },
+            { emoji: '🐬', name: 'DELFINO' },
+            { emoji: '🐳', name: 'BALENA' },
+            { emoji: '🦈', name: 'SQUALO' },
+            { emoji: '🐧', name: 'PINGUINO' },
+            { emoji: '🦆', name: 'PAPERA' },
+            { emoji: '🦅', name: 'AQUILA' },
+            { emoji: '🦉', name: 'GUFO' },
+            { emoji: '🦚', name: 'PAVONE' },
+            { emoji: '🦜', name: 'PAPPAGALLO' },
+            { emoji: '🦢', name: 'CIGNO' },
+            { emoji: '🦩', name: 'FENICOTTERO' },
+            { emoji: '🐦', name: 'UCCELLINO' },
+            { emoji: '🐤', name: 'PULCINO' },
+            { emoji: '🐣', name: 'UOVO' },
+            { emoji: '🦗', name: 'GRILLO' },
+            { emoji: '🐝', name: 'APE' },
+            { emoji: '🐞', name: 'COCCINELLA' },
+            { emoji: '🦟', name: 'ZANZARA' },
+            { emoji: '🐛', name: 'BRUCO' },
+            { emoji: '🕷️', name: 'RAGNO' },
+            { emoji: '🦂', name: 'SCORPIONE' },
+            { emoji: '🐌', name: 'LUMACA' },
+            { emoji: '🐚', name: 'CONCHIGLIA' }
         ];
 
         const container = document.getElementById('container');
@@ -289,7 +327,6 @@
                     <div class="animal" id="animal-${index}">${animal.emoji}</div>
                 </div>
                 <div class="word" id="word-${index}">${animal.name}</div>
-                <div class="verse" id="verse-${index}">${animal.verse}</div>
                 ${index === 0 ? '<div class="tap-hint">👆 Tocca l\'animale!</div>' : ''}
             `;
             container.appendChild(slide);
@@ -299,7 +336,6 @@
         function speakAnimal(index) {
             const animal = document.getElementById(`animal-${index}`);
             const word = document.getElementById(`word-${index}`);
-            const verse = document.getElementById(`verse-${index}`);
             
             // Aggiungi animazione bounce
             animal.classList.remove('animate');
@@ -309,39 +345,21 @@
             // Mostra la parola
             word.classList.add('show');
             
-            // Mostra il verso dopo un breve ritardo
-            setTimeout(() => {
-                verse.classList.add('show');
-            }, 400);
-            
-            // Nascondi tutto dopo 3 secondi
+            // Nascondi la parola dopo 2.5 secondi
             setTimeout(() => {
                 word.classList.remove('show');
-                verse.classList.remove('show');
-            }, 3000);
+            }, 2500);
             
-            // Sintesi vocale - prima il nome, poi il verso
+            // Sintesi vocale - pronuncia il nome
             if ('speechSynthesis' in window) {
                 speechSynthesis.cancel(); // Cancella eventuali speech precedenti
                 
-                // Pronuncia il nome
-                const utteranceName = new SpeechSynthesisUtterance(animals[index].name);
-                utteranceName.lang = 'it-IT';
-                utteranceName.rate = 0.8;
-                utteranceName.pitch = 1.2;
+                const utterance = new SpeechSynthesisUtterance(animals[index].name);
+                utterance.lang = 'it-IT';
+                utterance.rate = 0.8;
+                utterance.pitch = 1.2;
                 
-                // Dopo il nome, pronuncia il verso
-                utteranceName.onend = () => {
-                    setTimeout(() => {
-                        const utteranceVerse = new SpeechSynthesisUtterance(animals[index].verse);
-                        utteranceVerse.lang = 'it-IT';
-                        utteranceVerse.rate = 0.7;
-                        utteranceVerse.pitch = 1.3;
-                        speechSynthesis.speak(utteranceVerse);
-                    }, 300);
-                };
-                
-                speechSynthesis.speak(utteranceName);
+                speechSynthesis.speak(utterance);
             }
         }
 
